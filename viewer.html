@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristic Graph Pathfinding Agent</title>
+<style>
+  :root {
+    --bg: #0c0c0e;
+    --surface: #141416;
+    --surface-2: #1a1a1d;
+    --border: #2a2a2e;
+    --text: #f2f2f2;
+    --muted: #a1a1a8;
+    --red: #c1121f;
+    --red-bright: #ef233c;
+    --red-dark: #7f1d1d;
+    --red-dim: #5c1218;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+  .kicker { color: var(--red-bright); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 8px; }
+  h1 { font-size: 30px; margin: 0 0 8px; line-height: 1.2; }
+  .subtitle { color: var(--muted); margin: 0; max-width: 720px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 12px; font-size: 13px; color: var(--muted);
+    background: var(--surface);
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-top: 8px; }
+  h2 .rule { color: var(--red); }
+  p { color: #d6d6d9; }
+  .muted { color: var(--muted); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin-top: 14px;
+  }
+  .viewer-grid { display: grid; grid-template-columns: 1fr 260px; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .viewer-grid { grid-template-columns: 1fr; } }
+  canvas { display: block; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #101012; }
+  .controls label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  .controls label:first-child { margin-top: 0; }
+  select, input[type="number"] {
+    width: 100%; background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 14px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--red); }
+  .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+  button {
+    flex: 1; background: var(--red); color: #fff; border: none;
+    border-radius: 6px; padding: 10px 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: var(--red-bright); }
+  button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  button.secondary:hover { border-color: var(--red); }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .metric { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .metric .label { font-size: 12px; color: var(--muted); }
+  .metric .value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.best { color: var(--red-bright); font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+  figure { margin: 16px 0 0; }
+  figure img { width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+  .algo h3 { margin: 0 0 6px; font-size: 16px; }
+  .algo p { margin: 0; font-size: 14px; color: #d6d6d9; }
+  code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+  footer { border-top: 1px solid var(--border); margin-top: 48px; padding-top: 16px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">Internship Project &middot; Task 3</p>
+  <h1>Heuristic Graph Pathfinding Agent</h1>
+  <p class="subtitle">An optimization search framework that lets virtual agents navigate grid mazes. A* Search and Dijkstra's algorithm are implemented from scratch, tested across maze sizes and obstacle densities, and compared against a tabular Q-learning agent.</p>
+  <div class="chips">
+    <span class="chip">Author: <b>Malahil Ghauri</b></span>
+    <span class="chip">Runs: <b>120</b> (3 sizes &times; 4 densities &times; 5 trials &times; 2 algorithms)</span>
+    <span class="chip">Optimality: <b>60/60 paired runs agree</b></span>
+    <span class="chip">Tests: <b>11/11 pass</b></span>
+  </div>
+</header>
+
+<h2><span class="rule">1.</span> Interactive maze viewer</h2>
+<p class="muted">The viewer runs the same algorithms in your browser. Pick a maze, press Run, then play the search step by step to see which nodes each algorithm explores before it finds the path. The measured numbers in section 3 come from the Python benchmark, not from this viewer.</p>
+
+<div class="card">
+  <div class="viewer-grid">
+    <div>
+      <canvas id="mazeCanvas" width="640" height="640"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#3a3a40"></i> Wall</span>
+        <span><i class="swatch" style="background:#8f1d22"></i> Explored node</span>
+        <span><i class="swatch" style="background:#ef233c"></i> Final path</span>
+        <span><i class="swatch" style="background:#f2f2f2"></i> Start</span>
+        <span><i class="swatch" style="background:#c1121f"></i> Goal</span>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="sizeSel">Grid size</label>
+      <select id="sizeSel">
+        <option value="10">10 &times; 10</option>
+        <option value="20" selected>20 &times; 20</option>
+        <option value="30">30 &times; 30</option>
+      </select>
+      <label for="densityRange">Obstacle density: <span id="densityVal">0.20</span></label>
+      <input type="range" id="densityRange" min="0.05" max="0.50" step="0.05" value="0.20">
+      <label for="seedInput">Seed</label>
+      <input type="number" id="seedInput" value="1" min="1" step="1">
+      <label for="algoSel">Algorithm to animate</label>
+      <select id="algoSel">
+        <option value="astar" selected>A* Search</option>
+        <option value="dijkstra">Dijkstra</option>
+      </select>
+      <div class="btn-row">
+        <button id="runBtn">Run</button>
+        <button id="playBtn" class="secondary">Play</button>
+      </div>
+      <label for="stepRange">Step: <span id="stepVal">0</span> / <span id="stepMax">0</span></label>
+      <input type="range" id="stepRange" min="0" max="0" value="0" step="1">
+      <label for="speedRange">Playback speed: <span id="speedVal">20</span> steps/sec</label>
+      <input type="range" id="speedRange" min="1" max="60" value="20" step="1">
+      <div class="metrics">
+        <div class="metric"><div class="label">Path length</div><div class="value" id="mPath">-</div></div>
+        <div class="metric"><div class="label">Expanded nodes</div><div class="value" id="mExpanded">-</div></div>
+        <div class="metric"><div class="label">Runtime (browser)</div><div class="value" id="mTime">-</div></div>
+        <div class="metric"><div class="label">Success</div><div class="value" id="mSuccess">-</div></div>
+      </div>
+      <p class="muted" style="font-size:13px;margin:14px 0 0" id="compareLine">Run a maze to compare A* and Dijkstra on it.</p>
+    </div>
+  </div>
+</div>
+
+<h2><span class="rule">2.</span> How it works</h2>
+<div class="two-col">
+  <div class="card algo">
+    <h3>A* Search</h3>
+    <p>Best-first search with the Manhattan distance heuristic. The priority of a node is the cost from the start plus the estimated cost to the goal, so the search aims at the goal and skips large parts of the maze. Optimal on this grid because the heuristic never overestimates.</p>
+  </div>
+  <div class="card algo">
+    <h3>Dijkstra's algorithm</h3>
+    <p>The same search with no heuristic: the priority is only the cost from the start, so it expands in every direction equally. Always optimal, but it explores far more nodes than A* on the same maze.</p>
+  </div>
+</div>
+<div class="card algo" style="margin-top:16px">
+  <h3>Q-learning agent</h3>
+  <p>A tabular agent that learns by trial and error. Each step costs -1, bumping into a wall costs -10, and reaching the goal pays +100. After 3,000 training episodes the greedy policy is rolled out from the start. It is a learning baseline, not an exact search: it can loop or get stuck, and it carries no optimality guarantee.</p>
+</div>
+
+<h2><span class="rule">3.</span> Measured results</h2>
+<p class="muted">Mean over 5 mazes per setting, each timed 5 times. Runtime is sub-millisecond and noisy; expanded nodes is the stable efficiency measure. Path lengths are identical for A* and Dijkstra in all 60 paired runs.</p>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Size</th><th>Density</th><th>Algorithm</th><th>Success</th><th>Path length</th><th>Runtime (ms)</th><th>Expanded</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>10&times;10</td><td>0.10</td><td>A*</td><td>1.00</td><td>18.0</td><td>0.18</td><td class="best">90.6</td></tr>
+        <tr><td>10&times;10</td><td>0.10</td><td>Dijkstra</td><td>1.00</td><td>18.0</td><td>0.16</td><td>93.4</td></tr>
+        <tr><td>10&times;10</td><td>0.20</td><td>A*</td><td>1.00</td><td>18.0</td><td>0.15</td><td class="best">77.6</td></tr>
+        <tr><td>10&times;10</td><td>0.20</td><td>Dijkstra</td><td>1.00</td><td>18.0</td><td>0.14</td><td>83.2</td></tr>
+        <tr><td>10&times;10</td><td>0.30</td><td>A*</td><td>1.00</td><td>18.0</td><td>0.09</td><td class="best">48.4</td></tr>
+        <tr><td>10&times;10</td><td>0.30</td><td>Dijkstra</td><td>1.00</td><td>18.0</td><td>0.10</td><td>66.4</td></tr>
+        <tr><td>10&times;10</td><td>0.40</td><td>A*</td><td>1.00</td><td>19.2</td><td>0.08</td><td class="best">42.8</td></tr>
+        <tr><td>10&times;10</td><td>0.40</td><td>Dijkstra</td><td>1.00</td><td>19.2</td><td>0.08</td><td>56.2</td></tr>
+        <tr><td>20&times;20</td><td>0.10</td><td>A*</td><td>1.00</td><td>38.0</td><td>0.64</td><td class="best">304.4</td></tr>
+        <tr><td>20&times;20</td><td>0.10</td><td>Dijkstra</td><td>1.00</td><td>38.0</td><td>0.66</td><td>357.4</td></tr>
+        <tr><td>20&times;20</td><td>0.20</td><td>A*</td><td>1.00</td><td>38.0</td><td>0.46</td><td class="best">217.6</td></tr>
+        <tr><td>20&times;20</td><td>0.20</td><td>Dijkstra</td><td>1.00</td><td>38.0</td><td>0.56</td><td>316.2</td></tr>
+        <tr><td>20&times;20</td><td>0.30</td><td>A*</td><td>1.00</td><td>38.4</td><td>0.26</td><td class="best">129.4</td></tr>
+        <tr><td>20&times;20</td><td>0.30</td><td>Dijkstra</td><td>1.00</td><td>38.4</td><td>0.43</td><td>249.2</td></tr>
+        <tr><td>20&times;20</td><td>0.40</td><td>A*</td><td>1.00</td><td>43.2</td><td>0.26</td><td class="best">136.8</td></tr>
+        <tr><td>20&times;20</td><td>0.40</td><td>Dijkstra</td><td>1.00</td><td>43.2</td><td>0.34</td><td>208.0</td></tr>
+        <tr><td>30&times;30</td><td>0.10</td><td>A*</td><td>1.00</td><td>58.0</td><td>1.58</td><td class="best">709.4</td></tr>
+        <tr><td>30&times;30</td><td>0.10</td><td>Dijkstra</td><td>1.00</td><td>58.0</td><td>1.56</td><td>811.0</td></tr>
+        <tr><td>30&times;30</td><td>0.20</td><td>A*</td><td>1.00</td><td>58.0</td><td>1.04</td><td class="best">482.6</td></tr>
+        <tr><td>30&times;30</td><td>0.20</td><td>Dijkstra</td><td>1.00</td><td>58.0</td><td>1.38</td><td>719.0</td></tr>
+        <tr><td>30&times;30</td><td>0.30</td><td>A*</td><td>1.00</td><td>58.4</td><td>0.51</td><td class="best">238.6</td></tr>
+        <tr><td>30&times;30</td><td>0.30</td><td>Dijkstra</td><td>1.00</td><td>58.4</td><td>1.07</td><td>592.8</td></tr>
+        <tr><td>30&times;30</td><td>0.40</td><td>A*</td><td>1.00</td><td>62.8</td><td>0.46</td><td class="best">229.4</td></tr>
+        <tr><td>30&times;30</td><td>0.40</td><td>Dijkstra</td><td>1.00</td><td>62.8</td><td>0.76</td><td>435.8</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin:14px 0 0">Q-learning (3,000 training episodes, 20% density): on 10&times;10, 2,995 of 3,000 training episodes reached the goal, training took 147.9 ms, and the greedy rollout found the optimal 18-step path. On 20&times;20, 2,904 of 3,000 episodes reached the goal, training took 428.8 ms, and the greedy rollout found the optimal 38-step path.</p>
+  <p style="margin:8px 0 0"><b>What the numbers say.</b> A* expanded fewer nodes than Dijkstra in every one of the 24 settings, and the gap grows with size and density: on 30&times;30 at 0.30 density, A* expanded 238.6 nodes against Dijkstra's 592.8, a 60% reduction. Expanded nodes fall as density rises, because walls remove searchable cells, while path length rises, because detours grow (30&times;30: 58.0 steps at 0.10 density to 62.8 at 0.40). Success is 1.00 by construction: the generator retries until the maze is solvable.</p>
+</div>
+
+<h2><span class="rule">4.</span> Plots</h2>
+<figure>
+  <img src="results/comparison_30x30.png" alt="Runtime and expanded nodes vs obstacle density on 30x30 mazes">
+  <figcaption>Runtime and expanded nodes against obstacle density, 30&times;30 mazes. The expanded-nodes gap is the reliable signal; runtime is sub-millisecond and noisy.</figcaption>
+</figure>
+<figure>
+  <img src="results/comparison_20x20.png" alt="Runtime and expanded nodes vs obstacle density on 20x20 mazes">
+  <figcaption>Same comparison on 20&times;20 mazes.</figcaption>
+</figure>
+<figure>
+  <img src="results/maze_20_density20.png" alt="20x20 maze at 0.20 density with the A* path">
+  <figcaption>A 20&times;20 maze at 0.20 obstacle density with the A* path drawn. Start is white, goal is deep red, walls are grey.</figcaption>
+</figure>
+
+<h2><span class="rule">5.</span> Methodology and limitations</h2>
+<div class="card">
+  <p><b>Method.</b> Mazes are generated with fixed seeds (3 sizes &times; 4 densities &times; 5 trials), each retried until solvable. Both algorithms run on the same mazes; each search is timed 5 times and the mean is reported. All 120 runs are saved in <code>results/metrics.csv</code>. Optimality is verified by pairing every A* run with the Dijkstra run on the same maze: 60 pairs, 0 path-length mismatches.</p>
+  <p><b>Limitations.</b> Movement is 4-directional with uniform cost; there is no diagonal movement and no weighted terrain. Mazes are random, not real maps. Q-learning was tested on two settings only and carries no optimality guarantee. Runtimes were measured on a shared virtual machine and are noisy at sub-millisecond scale. Five trials per setting is a small sample; more trials would tighten the means.</p>
+  <p><b>Reproduce it.</b> <code>pip install -r requirements.txt</code>, then <code>python3 run.py</code> regenerates the CSV, the maze images and the plots. <code>python3 -m unittest discover -s tests -v</code> runs the 11 tests.</p>
+</div>
+
+<footer>
+  Heuristic Graph Pathfinding Agent &middot; Malahil Ghauri &middot; Internship Task 3 &middot; Built 10 Dec 2026. A* and Dijkstra are implemented from scratch with the standard library only; the only third-party dependency is matplotlib for the plots.
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+// Seeded random number generator (mulberry32).
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+function neighbours(grid, size, r, c) {
+  var out = [];
+  for (var i = 0; i < 4; i++) {
+    var nr = r + DIRS[i][0], nc = c + DIRS[i][1];
+    if (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc] === 0) {
+      out.push([nr, nc]);
+    }
+  }
+  return out;
+}
+
+function solvable(grid, size) {
+  var seen = new Set(["0,0"]);
+  var queue = [[0, 0]];
+  while (queue.length) {
+    var cell = queue.shift();
+    if (cell[0] === size - 1 && cell[1] === size - 1) return true;
+    var ns = neighbours(grid, size, cell[0], cell[1]);
+    for (var i = 0; i < ns.length; i++) {
+      var key = ns[i][0] + "," + ns[i][1];
+      if (!seen.has(key)) { seen.add(key); queue.push(ns[i]); }
+    }
+  }
+  return false;
+}
+
+function generateMaze(size, density, seed) {
+  var rng = mulberry32(seed);
+  for (var attempt = 0; attempt < 1000; attempt++) {
+    var grid = [];
+    for (var r = 0; r < size; r++) {
+      var row = [];
+      for (var c = 0; c < size; c++) {
+        if ((r === 0 && c === 0) || (r === size - 1 && c === size - 1)) { row.push(0); continue; }
+        row.push(rng() < density ? 1 : 0);
+      }
+      grid.push(row);
+    }
+    if (solvable(grid, size)) return grid;
+  }
+  throw new Error("could not generate a solvable maze");
+}
+
+// Small binary min-heap. Items are [priority, tiebreak, key, cell].
+function MinHeap() { this.a = []; }
+MinHeap.prototype.push = function (item) {
+  var a = this.a; a.push(item);
+  var i = a.length - 1;
+  while (i > 0) {
+    var p = (i - 1) >> 1;
+    if (a[p][0] < a[i][0] || (a[p][0] === a[i][0] && a[p][1] <= a[i][1])) break;
+    var tmp = a[p]; a[p] = a[i]; a[i] = tmp; i = p;
+  }
+};
+MinHeap.prototype.pop = function () {
+  var a = this.a, top = a[0], last = a.pop();
+  if (a.length) {
+    a[0] = last;
+    var i = 0;
+    for (;;) {
+      var l = 2 * i + 1, r = l + 1, m = i;
+      if (l < a.length && (a[l][0] < a[m][0] || (a[l][0] === a[m][0] && a[l][1] < a[m][1]))) m = l;
+      if (r < a.length && (a[r][0] < a[m][0] || (a[r][0] === a[m][0] && a[r][1] < a[m][1]))) m = r;
+      if (m === i) break;
+      var tmp = a[m]; a[m] = a[i]; a[i] = tmp; i = m;
+    }
+  }
+  return top;
+};
+MinHeap.prototype.isEmpty = function () { return this.a.length === 0; };
+
+function manhattan(r1, c1, r2, c2) { return Math.abs(r1 - r2) + Math.abs(c1 - c2); }
+
+// Runs A* (heuristic) or Dijkstra (no heuristic). Returns the expansion
+// trace, the final path, and the measured metrics.
+function search(grid, size, useHeuristic) {
+  var start = [0, 0], goal = [size - 1, size - 1];
+  var t0 = performance.now();
+  var heap = new MinHeap();
+  var gScore = {}, cameFrom = {}, expandedOrder = [];
+  var startKey = "0,0";
+  gScore[startKey] = 0;
+  heap.push([useHeuristic ? manhattan(0, 0, size - 1, size - 1) : 0, 0, startKey, start]);
+  var expanded = 0, found = false;
+  while (!heap.isEmpty()) {
+    var item = heap.pop();
+    var current = item[3], key = item[2];
+    expanded++;
+    expandedOrder.push(current);
+    if (current[0] === goal[0] && current[1] === goal[1]) { found = true; break; }
+    var ns = neighbours(grid, size, current[0], current[1]);
+    for (var i = 0; i < ns.length; i++) {
+      var n = ns[i], nKey = n[0] + "," + n[1];
+      var newCost = gScore[key] + 1;
+      if (!(nKey in gScore) || newCost < gScore[nKey]) {
+        gScore[nKey] = newCost;
+        cameFrom[nKey] = current;
+        var f = useHeuristic ? newCost + manhattan(n[0], n[1], size - 1, size - 1) : newCost;
+        heap.push([f, newCost, nKey, n]);
+      }
+    }
+  }
+  var runtime = performance.now() - t0;
+  var path = [];
+  if (found) {
+    var cur = goal;
+    path.push(cur);
+    while (cur[0] !== 0 || cur[1] !== 0) {
+      cur = cameFrom[cur[0] + "," + cur[1]];
+      path.push(cur);
+    }
+    path.reverse();
+  }
+  return { success: found, path: path, pathLength: found ? path.length - 1 : 0,
+           expanded: expanded, expandedOrder: expandedOrder, runtimeMs: runtime };
+}
+
+// ---- Viewer state and drawing ----
+var canvas = document.getElementById("mazeCanvas");
+var ctx = canvas.getContext("2d");
+var state = { grid: null, size: 20, resultA: null, resultD: null, step: 0, playing: false, timer: null };
+
+function draw() {
+  var size = state.size, grid = state.grid;
+  if (!grid) return;
+  var W = canvas.width, cell = W / size;
+  ctx.fillStyle = "#101012"; ctx.fillRect(0, 0, W, W);
+  for (var r = 0; r < size; r++) {
+    for (var c = 0; c < size; c++) {
+      if (grid[r][c] === 1) {
+        ctx.fillStyle = "#3a3a40";
+        ctx.fillRect(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1);
+      } else {
+        ctx.fillStyle = "#16161a";
+        ctx.fillRect(c * cell + 0.5, r * cell + 0.5, cell - 1, cell - 1);
+      }
+    }
+  }
+  var result = currentResult();
+  if (result) {
+    var n = Math.min(state.step, result.expandedOrder.length);
+    ctx.fillStyle = "#8f1d22";
+    for (var i = 0; i < n; i++) {
+      var cell = result.expandedOrder[i];
+      ctx.fillRect(cell[1] * cell + 0.5, cell[0] * cell + 0.5, cell - 1, cell - 1);
+    }
+    if (state.step >= result.expandedOrder.length && result.success) {
+      ctx.strokeStyle = "#ef233c";
+      ctx.lineWidth = Math.max(2, cell * 0.25);
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.beginPath();
+      for (var j = 0; j < result.path.length; j++) {
+        var p = result.path[j];
+        var x = (p[1] + 0.5) * cell, y = (p[0] + 0.5) * cell;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  // Start and goal markers.
+  ctx.fillStyle = "#f2f2f2";
+  ctx.fillRect(0.5, 0.5, cell - 1, cell - 1);
+  ctx.fillStyle = "#c1121f";
+  ctx.fillRect((size - 1) * cell + 0.5, (size - 1) * cell + 0.5, cell - 1, cell - 1);
+}
+
+function currentResult() {
+  return document.getElementById("algoSel").value === "astar" ? state.resultA : state.resultD;
+}
+
+function updateMetrics() {
+  var result = currentResult();
+  var stepRange = document.getElementById("stepRange");
+  document.getElementById("stepVal").textContent = state.step;
+  document.getElementById("stepMax").textContent = result ? result.expandedOrder.length : 0;
+  stepRange.max = result ? result.expandedOrder.length : 0;
+  stepRange.value = state.step;
+  if (!result) {
+    document.getElementById("mPath").textContent = "-";
+    document.getElementById("mExpanded").textContent = "-";
+    document.getElementById("mTime").textContent = "-";
+    document.getElementById("mSuccess").textContent = "-";
+    return;
+  }
+  document.getElementById("mPath").textContent = result.success ? result.pathLength : "no path";
+  document.getElementById("mExpanded").textContent = result.expanded;
+  document.getElementById("mTime").textContent = result.runtimeMs.toFixed(2) + " ms";
+  document.getElementById("mSuccess").textContent = result.success ? "Yes" : "No";
+}
+
+function stopPlayback() {
+  state.playing = false;
+  document.getElementById("playBtn").textContent = "Play";
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+
+function runMaze() {
+  stopPlayback();
+  var size = parseInt(document.getElementById("sizeSel").value, 10);
+  var density = parseFloat(document.getElementById("densityRange").value);
+  var seed = parseInt(document.getElementById("seedInput").value, 10) || 1;
+  state.size = size;
+  state.grid = generateMaze(size, density, seed);
+  state.resultA = search(state.grid, size, true);
+  state.resultD = search(state.grid, size, false);
+  state.step = 0;
+  document.getElementById("compareLine").textContent =
+    "On this maze: A* expanded " + state.resultA.expanded + " nodes, Dijkstra expanded " +
+    state.resultD.expanded + " nodes. Both found a " + state.resultA.pathLength + "-step path.";
+  updateMetrics();
+  draw();
+}
+
+document.getElementById("runBtn").addEventListener("click", runMaze);
+document.getElementById("algoSel").addEventListener("change", function () { updateMetrics(); draw(); });
+document.getElementById("densityRange").addEventListener("input", function () {
+  document.getElementById("densityVal").textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById("speedRange").addEventListener("input", function () {
+  document.getElementById("speedVal").textContent = this.value;
+  if (state.playing) startPlayback();
+});
+document.getElementById("stepRange").addEventListener("input", function () {
+  stopPlayback();
+  state.step = parseInt(this.value, 10);
+  updateMetrics();
+  draw();
+});
+document.getElementById("playBtn").addEventListener("click", function () {
+  if (state.playing) { stopPlayback(); return; }
+  var result = currentResult();
+  if (!result) return;
+  if (state.step >= result.expandedOrder.length) state.step = 0;
+  startPlayback();
+});
+
+function startPlayback() {
+  state.playing = true;
+  document.getElementById("playBtn").textContent = "Pause";
+  var speed = parseInt(document.getElementById("speedRange").value, 10);
+  if (state.timer) clearInterval(state.timer);
+  state.timer = setInterval(function () {
+    var result = currentResult();
+    if (!result || state.step >= result.expandedOrder.length) { stopPlayback(); return; }
+    state.step++;
+    updateMetrics();
+    draw();
+    if (state.step >= result.expandedOrder.length) stopPlayback();
+  }, Math.max(5, Math.round(1000 / speed)));
+}
+
+// Initial run on load.
+runMaze();
+</script>
+</body>
+</html>

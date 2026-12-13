@@ -1,0 +1,45 @@
+{
+  "scope": "60 synthetic solvable mazes paired across A* and Dijkstra, plus Q-learning on 2 mazes",
+  "conditions": [
+    {
+      "condition": "A*",
+      "mazes": 60,
+      "success_rate": 1,
+      "mean_path_length": 39.0,
+      "mean_expanded_nodes": 225.6,
+      "mean_runtime_ms": 0.475
+    },
+    {
+      "condition": "Dijkstra",
+      "mazes": 60,
+      "success_rate": 1,
+      "mean_path_length": 39.0,
+      "mean_expanded_nodes": 332.4,
+      "mean_runtime_ms": 0.604
+    }
+  ],
+  "paired_mazes": 60,
+  "path_length_agreement": 60,
+  "astar_fewer_expanded": 58,
+  "mean_expanded_reduction": 0.2867,
+  "qlearning": [
+    {
+      "size": 10,
+      "density": 0.2,
+      "episodes": 3000,
+      "train_successes": 2995,
+      "success": 1,
+      "path_length": 18,
+      "optimal_length": 18
+    },
+    {
+      "size": 20,
+      "density": 0.2,
+      "episodes": 3000,
+      "train_successes": 2904,
+      "success": 1,
+      "path_length": 38,
+      "optimal_length": 38
+    }
+  ]
+}

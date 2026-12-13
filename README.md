@@ -7,6 +7,30 @@ tabular Q-learning agent.
 
 Author: Malahil Ghauri. Internship Task 3. Built 10 Dec 2026.
 
+## Headline comparison
+
+Question: how much search does the heuristic save on identical
+mazes? Aggregated 12 December 2026 with
+`python3 scripts/run_comparison.py` from `results/metrics.csv`: 60
+synthetic solvable mazes, sizes 10, 20 and 30, obstacle densities
+0.10 to 0.40, 5 trials per setting, each maze solved by both exact
+algorithms. Full data: `results/comparison.json`. Figure:
+`results/comparison.png`.
+
+| Condition | Success | Mean path length | Mean expanded nodes | Mean runtime |
+| --- | --- | --- | --- | --- |
+| A* with Manhattan heuristic | 60/60 = 1.000 | 39.0 | 225.6 | 0.475 ms |
+| Dijkstra, no heuristic | 60/60 = 1.000 | 39.0 | 332.4 | 0.604 ms |
+| Q-learning, 3,000 episodes, 2 mazes | 2/2 greedy paths optimal | 18 and 38 | not applicable | 147.9 and 428.8 ms training |
+
+Honest reading: path lengths agree on all 60 paired mazes, A*
+expands fewer nodes on 58 of 60, and the mean expanded-node
+reduction is 28.67%. Success is 1.000 by construction because the
+generator retries until a maze is solvable. Runtime is
+sub-millisecond and noisy on a shared machine, so expanded nodes is
+the reliable measure. Claims and evidence: `docs/CLAIMS_LEDGER.md`.
+Reproduction steps: `REPRODUCIBILITY.md`.
+
 ## What it does
 
 A maze is a grid of free cells and walls. The agent starts in the

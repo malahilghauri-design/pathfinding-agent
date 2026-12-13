@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Heuristic Graph Pathfinding Agent"
+abstract: "A* and Dijkstra compared on 60 paired synthetic mazes, with a Q-learning baseline on 2 mazes."
+authors:
+  - family-names: Ghauri
+    given-names: Malahil
+    affiliation: "The Islamia University of Bahawalpur"
+date-released: 2026-12-12
+license: MIT

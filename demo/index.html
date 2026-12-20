@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pathfinding Agent by Malahil Ghauri</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Trebuchet MS,sans-serif;background:#fdf6e3;color:#3a2c07;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(#d9770622 1px,transparent 1px),linear-gradient(90deg,#d9770622 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.glow{position:fixed;width:46vw;height:46vw;border-radius:50%;filter:blur(100px);opacity:.32;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}
+.g1{background:#d97706;right:-14vw;top:-16vw}.g2{background:#16a34a;left:-18vw;bottom:-22vw;animation-delay:-6s}
+@keyframes drift{to{transform:translate(-5vw,5vh) scale(1.14)}}
+main{position:relative;max-width:1160px;margin:auto;padding:30px 22px 72px}
+.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#8a7648;font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:52px 0 30px}
+h1{font-size:clamp(44px,7vw,82px);line-height:.96;margin:0 0 16px}h1 em{font-style:normal;color:#d97706}
+.tag{font-size:clamp(19px,2.6vw,27px);line-height:1.45;color:#8a7648;margin:0}
+.scene{background:#fffaf0;border:2px solid #d9770655;border-radius:14px;padding:20px;box-shadow:0 28px 70px #d9770630;animation:float 6s ease-in-out infinite}
+.scene svg{width:100%;height:auto;display:block}.scene p{text-align:center;font-weight:700;color:#d97706;margin:8px 0 2px;font-size:18px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.dash{stroke-dasharray:14 10;animation:dash 2.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-48}}
+.pulse{transform-origin:center;animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.spin{transform-origin:160px 155px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.tilt{transform-origin:160px 120px;animation:tilt 4s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(3deg)}}
+.rise{transform-origin:bottom;animation:rise 2.8s ease-in-out infinite}@keyframes rise{50%{transform:scaleY(.82)}}
+.scan{animation:scan 3.4s ease-in-out infinite}@keyframes scan{50%{transform:translateY(165px)}}
+.q{padding:24px;border-left:7px solid #16a34a;background:#fffaf0;border-radius:14px;font-size:19px;line-height:1.65}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:26px 0}
+.card{padding:22px;background:#fffaf0;border:1px solid #d9770644;border-top:7px solid var(--c);border-radius:14px;transition:.3s}
+.card:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:0 22px 48px #d9770633}
+.card span{color:#8a7648;text-transform:uppercase;letter-spacing:.1em;font-size:12px}.card strong{display:block;font-size:34px;margin:10px 0 6px;color:var(--c)}.card small{color:#8a7648;font-size:15px}
+h2{font-size:34px;margin:42px 0 18px}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.step{padding:22px;border-radius:14px;background:linear-gradient(150deg,var(--c),#16a34a);color:#fff;min-height:145px;transition:.3s}
+.step:hover{transform:translateY(-6px) scale(1.02)}.step b{font-size:42px;opacity:.55}.step h3{font-size:22px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;background:#fffaf0;border-radius:14px;overflow:hidden}
+th,td{padding:16px;text-align:left;border-bottom:1px solid #d9770633}th{background:#d97706;color:#fff}tr:hover td{background:#16a34a18}
+.limit{margin-top:34px;padding:22px;border:2px dashed #2563eb;background:#fffaf0;border-radius:14px;line-height:1.65}
+footer{margin-top:42px;color:#8a7648;line-height:1.7}footer a{color:#d97706;font-weight:700}
+.reveal{opacity:0;transform:translateY(24px);transition:.75s}.reveal.on{opacity:1;transform:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style></head><body><div class="glow g1"></div><div class="glow g2"></div><main>
+<div class="top"><span>Malahil Ghauri</span><span>BS Artificial Intelligence student</span><span>Measured results, honest limits</span></div>
+<section class="hero"><div><h1>Pathfinding Agent</h1><p class="tag">A star search that visits fewer nodes than Dijkstra.</p></div>
+<div class="scene"><svg viewBox="0 0 320 310" role="img" aria-label="maze illustration"><path d="M35 45 H285 V105 H95 V165 H225 V225 H35 V275 H285" fill="none" stroke="#16a34a" stroke-width="14" opacity=".35"/><path class="dash" d="M45 275 C95 275 80 215 145 215 C215 215 190 155 250 145 C285 140 275 80 285 45" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/><circle cx="45" cy="275" r="13" fill="#d97706"/><circle class="pulse" cx="285" cy="45" r="15" fill="#2563eb"/></svg><p>Fewer nodes to the same goal</p></div></section>
+<section class="q reveal"><b>Research question.</b> On the same grids, how many nodes does A star expand compared with Dijkstra to reach the same goal?</section>
+<section class="grid reveal"><article class="card" style="--c:#d97706"><span>A star nodes</span><strong>225.6</strong><small>average</small></article><article class="card" style="--c:#16a34a"><span>Dijkstra nodes</span><strong>332.4</strong><small>average</small></article><article class="card" style="--c:#2563eb"><span>Saving</span><strong>About 32%</strong><small>fewer nodes</small></article><article class="card" style="--c:#d97706"><span>Goal</span><strong>Same path</strong><small>both optimal here</small></article></section>
+<h2 class="reveal">How it works</h2><section class="steps reveal"><article class="step" style="--c:#d97706"><b>01</b><h3>Set start and goal</h3></article><article class="step" style="--c:#16a34a"><b>02</b><h3>Expand best node</h3></article><article class="step" style="--c:#2563eb"><b>03</b><h3>Track cost</h3></article><article class="step" style="--c:#d97706"><b>04</b><h3>Draw the path</h3></article></section>
+<h2 class="reveal">Measured comparison</h2><section class="reveal"><table><tr><th>Method or set</th><th>Result</th><th>Reading</th></tr><tr><td>A star</td><td><b>225.6 nodes</b></td><td>Average</td></tr><tr><td>Dijkstra</td><td><b>332.4 nodes</b></td><td>Average</td></tr></table></section>
+<section class="limit reveal"><b>Honest limits.</b> Grid worlds only. Heuristic quality decides the saving.</section>
+<footer>Built and measured by Malahil Ghauri, BS AI student at The Islamia University of Bahawalpur. Code, docs, claims ledger and reproduction notes live in the repository.<br>
+<a href="https://github.com/malahilghauri-design/pathfinding-agent">github.com/malahilghauri-design/pathfinding-agent</a></footer></main>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));</script>
+</body></html>

@@ -31,6 +31,12 @@ sub-millisecond and noisy on a shared machine, so expanded nodes is
 the reliable measure. Claims and evidence: `docs/CLAIMS_LEDGER.md`.
 Reproduction steps: `REPRODUCIBILITY.md`.
 
+## Demo
+
+Open `demo/index.html` locally, or view the raw file at
+https://raw.githubusercontent.com/malahilghauri-design/pathfinding-agent/main/demo/index.html
+The demo replays the recorded benchmark below by maze size and density; `viewer.html` remains the interactive search animator.
+
 ## What it does
 
 A maze is a grid of free cells and walls. The agent starts in the

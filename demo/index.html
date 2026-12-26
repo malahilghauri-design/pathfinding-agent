@@ -1,49 +1,137 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pathfinding Agent by Malahil Ghauri</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Trebuchet MS,sans-serif;background:#fdf6e3;color:#3a2c07;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(#d9770622 1px,transparent 1px),linear-gradient(90deg,#d9770622 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
-.glow{position:fixed;width:46vw;height:46vw;border-radius:50%;filter:blur(100px);opacity:.32;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}
-.g1{background:#d97706;right:-14vw;top:-16vw}.g2{background:#16a34a;left:-18vw;bottom:-22vw;animation-delay:-6s}
-@keyframes drift{to{transform:translate(-5vw,5vh) scale(1.14)}}
-main{position:relative;max-width:1160px;margin:auto;padding:30px 22px 72px}
-.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#8a7648;font-size:13px;letter-spacing:.13em;text-transform:uppercase}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:52px 0 30px}
-h1{font-size:clamp(44px,7vw,82px);line-height:.96;margin:0 0 16px}h1 em{font-style:normal;color:#d97706}
-.tag{font-size:clamp(19px,2.6vw,27px);line-height:1.45;color:#8a7648;margin:0}
-.scene{background:#fffaf0;border:2px solid #d9770655;border-radius:14px;padding:20px;box-shadow:0 28px 70px #d9770630;animation:float 6s ease-in-out infinite}
-.scene svg{width:100%;height:auto;display:block}.scene p{text-align:center;font-weight:700;color:#d97706;margin:8px 0 2px;font-size:18px}
-@keyframes float{50%{transform:translateY(-8px)}}
-.dash{stroke-dasharray:14 10;animation:dash 2.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-48}}
-.pulse{transform-origin:center;animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
-.spin{transform-origin:160px 155px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.tilt{transform-origin:160px 120px;animation:tilt 4s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(3deg)}}
-.rise{transform-origin:bottom;animation:rise 2.8s ease-in-out infinite}@keyframes rise{50%{transform:scaleY(.82)}}
-.scan{animation:scan 3.4s ease-in-out infinite}@keyframes scan{50%{transform:translateY(165px)}}
-.q{padding:24px;border-left:7px solid #16a34a;background:#fffaf0;border-radius:14px;font-size:19px;line-height:1.65}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:26px 0}
-.card{padding:22px;background:#fffaf0;border:1px solid #d9770644;border-top:7px solid var(--c);border-radius:14px;transition:.3s}
-.card:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:0 22px 48px #d9770633}
-.card span{color:#8a7648;text-transform:uppercase;letter-spacing:.1em;font-size:12px}.card strong{display:block;font-size:34px;margin:10px 0 6px;color:var(--c)}.card small{color:#8a7648;font-size:15px}
-h2{font-size:34px;margin:42px 0 18px}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.step{padding:22px;border-radius:14px;background:linear-gradient(150deg,var(--c),#16a34a);color:#fff;min-height:145px;transition:.3s}
-.step:hover{transform:translateY(-6px) scale(1.02)}.step b{font-size:42px;opacity:.55}.step h3{font-size:22px;margin:10px 0 0}
-table{width:100%;border-collapse:collapse;background:#fffaf0;border-radius:14px;overflow:hidden}
-th,td{padding:16px;text-align:left;border-bottom:1px solid #d9770633}th{background:#d97706;color:#fff}tr:hover td{background:#16a34a18}
-.limit{margin-top:34px;padding:22px;border:2px dashed #2563eb;background:#fffaf0;border-radius:14px;line-height:1.65}
-footer{margin-top:42px;color:#8a7648;line-height:1.7}footer a{color:#d97706;font-weight:700}
-.reveal{opacity:0;transform:translateY(24px);transition:.75s}.reveal.on{opacity:1;transform:none}
-@media(max-width:760px){.hero{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-</style></head><body><div class="glow g1"></div><div class="glow g2"></div><main>
-<div class="top"><span>Malahil Ghauri</span><span>BS Artificial Intelligence student</span><span>Measured results, honest limits</span></div>
-<section class="hero"><div><h1>Pathfinding Agent</h1><p class="tag">A star search that visits fewer nodes than Dijkstra.</p></div>
-<div class="scene"><svg viewBox="0 0 320 310" role="img" aria-label="maze illustration"><path d="M35 45 H285 V105 H95 V165 H225 V225 H35 V275 H285" fill="none" stroke="#16a34a" stroke-width="14" opacity=".35"/><path class="dash" d="M45 275 C95 275 80 215 145 215 C215 215 190 155 250 145 C285 140 275 80 285 45" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/><circle cx="45" cy="275" r="13" fill="#d97706"/><circle class="pulse" cx="285" cy="45" r="15" fill="#2563eb"/></svg><p>Fewer nodes to the same goal</p></div></section>
-<section class="q reveal"><b>Research question.</b> On the same grids, how many nodes does A star expand compared with Dijkstra to reach the same goal?</section>
-<section class="grid reveal"><article class="card" style="--c:#d97706"><span>A star nodes</span><strong>225.6</strong><small>average</small></article><article class="card" style="--c:#16a34a"><span>Dijkstra nodes</span><strong>332.4</strong><small>average</small></article><article class="card" style="--c:#2563eb"><span>Saving</span><strong>About 32%</strong><small>fewer nodes</small></article><article class="card" style="--c:#d97706"><span>Goal</span><strong>Same path</strong><small>both optimal here</small></article></section>
-<h2 class="reveal">How it works</h2><section class="steps reveal"><article class="step" style="--c:#d97706"><b>01</b><h3>Set start and goal</h3></article><article class="step" style="--c:#16a34a"><b>02</b><h3>Expand best node</h3></article><article class="step" style="--c:#2563eb"><b>03</b><h3>Track cost</h3></article><article class="step" style="--c:#d97706"><b>04</b><h3>Draw the path</h3></article></section>
-<h2 class="reveal">Measured comparison</h2><section class="reveal"><table><tr><th>Method or set</th><th>Result</th><th>Reading</th></tr><tr><td>A star</td><td><b>225.6 nodes</b></td><td>Average</td></tr><tr><td>Dijkstra</td><td><b>332.4 nodes</b></td><td>Average</td></tr></table></section>
-<section class="limit reveal"><b>Honest limits.</b> Grid worlds only. Heuristic quality decides the saving.</section>
-<footer>Built and measured by Malahil Ghauri, BS AI student at The Islamia University of Bahawalpur. Code, docs, claims ledger and reproduction notes live in the repository.<br>
-<a href="https://github.com/malahilghauri-design/pathfinding-agent">github.com/malahilghauri-design/pathfinding-agent</a></footer></main>
-<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));</script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pathfinding Agent — measured results by Malahil Ghauri</title>
+<meta name="description" content="A star versus Dijkstra on 60 paired synthetic mazes: same optimal path length 39.0, mean expanded nodes 225.6 against 332.4, plus a Q-learning baseline.">
+<style>
+:root{--ink:#22301f;--mut:#5c6b57;--moss:#3f7d3a;--moss2:#2e5d2b;--amber:#b45309;--sky:#0369a1;--paper:#f6f3e7;--card:#fffdf4;--line:#d8d2b8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.12}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:10px 16px;z-index:50;font-weight:700}
+.skip:focus{left:0}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:4px}
+nav{position:sticky;top:0;z-index:20;background:rgba(246,243,231,.97);border-bottom:1px solid var(--line)}
+nav .in{max-width:1080px;margin:auto;padding:10px 20px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav b{color:var(--moss2)}nav a{color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--amber);text-decoration:underline}
+main{max-width:1080px;margin:auto;padding:8px 20px 64px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:44px 0 20px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--amber);font-weight:700}
+h1{font-size:clamp(38px,6vw,62px);margin:8px 0 14px}h1 em{font-style:normal;color:var(--moss)}
+.tag{font-size:19px;color:var(--mut);margin:0}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 18px 44px rgba(34,48,31,.14)}
+.scene svg{width:100%;height:auto;display:block}.scene p{text-align:center;color:var(--moss2);font-weight:700;margin:8px 0 2px}
+.route{stroke-dasharray:10 8;animation:march 1.6s linear infinite}@keyframes march{to{stroke-dashoffset:-36}}
+.beacon{animation:beacon 2.2s ease-in-out infinite}@keyframes beacon{50%{opacity:.35}}
+h2{font-size:30px;margin:44px 0 14px}
+.q{border-left:6px solid var(--amber);background:var(--card);border-radius:0 10px 10px 0;padding:18px 22px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:18px}
+.card span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.card strong{display:block;font-size:32px;color:var(--c);margin:6px 0 2px}.card small{color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+label{font-weight:700;display:block;margin-bottom:8px}
+select{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--moss);background:#fff;color:var(--ink)}
+.controls{display:flex;gap:16px;flex-wrap:wrap}
+.bar-row{display:grid;grid-template-columns:150px 1fr 92px;gap:12px;align-items:center;margin:12px 0}
+.bar{height:18px;background:#e9e4cd;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.bar .astar{background:var(--moss)}.bar .dijk{background:var(--amber)}
+.readout{font-size:18px;margin:14px 0 0}.readout b{color:var(--moss2)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--moss2);color:#fff}tr:last-child td{border-bottom:0}
+.limit{border:2px dashed var(--sky);background:var(--card);border-radius:10px;padding:20px 22px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.step b{color:var(--amber);font-size:26px}.step h3{margin:6px 0 4px}.step p{margin:0;color:var(--mut)}
+footer{margin-top:44px;color:var(--mut)}footer a{color:var(--moss2);font-weight:700}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.bar-row{grid-template-columns:104px 1fr 80px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<nav aria-label="Page sections"><div class="in"><b>Pathfinding Agent</b><a href="#results">Results</a><a href="#explore">Explore</a><a href="#method">Method</a><a href="#limits">Limits</a></div></nav>
+<main id="main">
+<section class="hero"><div>
+<p class="eyebrow">Malahil Ghauri · BS Artificial Intelligence</p>
+<h1>Same shortest path, <em>fewer nodes searched</em></h1>
+<p class="tag">A* search and Dijkstra's algorithm, written from scratch and raced on 60 identical synthetic mazes, with a tabular Q-learning agent as the learning baseline.</p>
+</div>
+<div class="scene"><svg viewBox="0 0 340 260" role="img" aria-label="Grid maze with a dashed route from start to goal">
+<defs><pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0 H0 V34" fill="none" stroke="#d8d2b8" stroke-width="1.5"/></pattern></defs>
+<rect x="8" y="8" width="324" height="244" fill="url(#grid)" stroke="#b9b28d"/>
+<g fill="#3f7d3a"><rect x="76" y="8" width="34" height="102"/><rect x="144" y="76" width="102" height="34"/><rect x="76" y="144" width="34" height="108"/><rect x="212" y="144" width="34" height="68"/></g>
+<path class="route" d="M25 25 H59 V127 H127 V59 H263 V127 H297 V235" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="25" r="11" fill="#0369a1"/><circle class="beacon" cx="297" cy="235" r="13" fill="#b45309"/>
+<text x="25" y="30" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">S</text>
+<text x="297" y="240" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">G</text>
+</svg><p>Fewer nodes to the same goal</p></div></section>
+<section class="q"><b>Research question.</b> On identical mazes, how much search does the Manhattan heuristic save before both algorithms reach the same optimal path?</section>
+<section class="grid" aria-label="Headline measured results">
+<article class="card" style="--c:#3f7d3a"><span>A* expanded nodes</span><strong>225.6</strong><small>Mean over 60 paired mazes</small></article>
+<article class="card" style="--c:#b45309"><span>Dijkstra expanded nodes</span><strong>332.4</strong><small>Mean over the same 60 mazes</small></article>
+<article class="card" style="--c:#0369a1"><span>Mean node reduction</span><strong>28.67%</strong><small>Per-maze reduction; A* fewer on 58 of 60</small></article>
+<article class="card" style="--c:#3f7d3a"><span>Path length</span><strong>39.0 both</strong><small>Agreement on all 60 paired mazes</small></article>
+</section>
+<h2 id="explore">Explore by maze size and density</h2>
+<section class="panel">
+<div class="controls">
+<div><label for="size">Maze size</label>
+<select id="size"><option value="10">10 by 10</option><option value="20" selected>20 by 20</option><option value="30">30 by 30</option></select></div>
+<div><label for="density">Obstacle density</label>
+<select id="density"><option value="0.10">0.10</option><option value="0.20">0.20</option><option value="0.30" selected>0.30</option><option value="0.40">0.40</option></select></div>
+</div>
+<div aria-hidden="true">
+<div class="bar-row"><span>A* expanded</span><div class="bar"><i class="astar" id="barA"></i></div><b id="valA"></b></div>
+<div class="bar-row"><span>Dijkstra expanded</span><div class="bar"><i class="dijk" id="barD"></i></div><b id="valD"></b></div>
+</div>
+<p class="readout" id="readout" aria-live="polite"></p>
+<p>Each setting is the mean over 5 solvable mazes; success is 1.00 by construction because the generator retries until a maze is solvable. Runtime is sub-millisecond and noisy on a shared machine, so expanded nodes is the reliable measure. This page replays recorded results only.</p>
+</section>
+<h2 id="results">Measured comparison table</h2>
+<div class="tblwrap"><table>
+<caption style="text-align:left;padding:13px 16px;color:var(--mut)">60 synthetic solvable mazes paired across both exact algorithms. Full data in results/comparison.json.</caption>
+<thead><tr><th scope="col">Condition</th><th scope="col">Success</th><th scope="col">Mean path length</th><th scope="col">Mean expanded nodes</th><th scope="col">Mean runtime</th></tr></thead>
+<tbody>
+<tr><td><b>A* with Manhattan heuristic</b></td><td>60 of 60</td><td>39.0</td><td><b>225.6</b></td><td>0.475 ms</td></tr>
+<tr><td>Dijkstra, no heuristic</td><td>60 of 60</td><td>39.0</td><td>332.4</td><td>0.604 ms</td></tr>
+<tr><td>Q-learning, 3,000 episodes, 2 mazes</td><td>2 of 2 greedy paths optimal</td><td>18 and 38</td><td>not applicable</td><td>147.9 and 428.8 ms training</td></tr>
+</tbody></table></div>
+<p>Honest reading: path lengths agree on all 60 paired mazes, so the heuristic saves search without costing optimality here. The gap grows with size and density — on 30 by 30 mazes at 0.30 density, A* expanded 238.6 nodes against Dijkstra's 592.8. Q-learning matched the optimal path on both mazes it was tested on, after far more training time than exact search needs.</p>
+<h2 id="method">How it works</h2>
+<section class="steps">
+<article class="step"><b>1</b><h3>Generate the maze</h3><p>Fixed seeds, densities 0.10 to 0.40, retried until solvable.</p></article>
+<article class="step"><b>2</b><h3>Search two ways</h3><p>A* aims with the Manhattan heuristic; Dijkstra expands evenly.</p></article>
+<article class="step"><b>3</b><h3>Pair every run</h3><p>Same maze, both algorithms, path lengths checked against each other.</p></article>
+<article class="step"><b>4</b><h3>Learn as a baseline</h3><p>Tabular Q-learning trains for 3,000 episodes, then rolls out greedily.</p></article>
+</section>
+<h2 id="limits">Honest limits</h2>
+<section class="limit">
+<p><b>Grid worlds only.</b> Movement is 4-directional with uniform cost — no diagonals, no weighted terrain, and the mazes are random, not real maps. Q-learning was tested on two settings only and carries no optimality guarantee; its greedy policy can loop or stall on harder mazes. Five trials per setting is a small sample, and runtimes were measured on a shared virtual machine.</p>
+</section>
+<footer>Built and measured by Malahil Ghauri, BS AI student at The Islamia University of Bahawalpur. Code, claims ledger and reproduction notes live in the repository.<br>
+<a href="https://github.com/malahilghauri-design/pathfinding-agent">github.com/malahilghauri-design/pathfinding-agent</a></footer>
+</main>
+<script>
+"use strict";
+var DATA={
+ "10":{"0.10":{path:18.0,a:90.6,d:93.4},"0.20":{path:18.0,a:77.6,d:83.2},"0.30":{path:18.0,a:48.4,d:66.4},"0.40":{path:19.2,a:42.8,d:56.2}},
+ "20":{"0.10":{path:38.0,a:304.4,d:357.4},"0.20":{path:38.0,a:217.6,d:316.2},"0.30":{path:38.4,a:129.4,d:249.2},"0.40":{path:43.2,a:136.8,d:208.0}},
+ "30":{"0.10":{path:58.0,a:709.4,d:811.0},"0.20":{path:58.0,a:482.6,d:719.0},"0.30":{path:58.4,a:238.6,d:592.8},"0.40":{path:62.8,a:229.4,d:435.8}}
+};
+var sizeSel=document.getElementById("size"),densSel=document.getElementById("density");
+function render(){
+ var row=DATA[sizeSel.value][densSel.value];
+ var max=Math.max(row.a,row.d);
+ document.getElementById("barA").style.width=(row.a/max*100)+"%";
+ document.getElementById("barD").style.width=(row.d/max*100)+"%";
+ document.getElementById("valA").textContent=row.a.toFixed(1)+" nodes";
+ document.getElementById("valD").textContent=row.d.toFixed(1)+" nodes";
+ var saving=((row.d-row.a)/row.d*100).toFixed(1);
+ document.getElementById("readout").innerHTML="<b>"+sizeSel.value+" by "+sizeSel.value+" maze, density "+densSel.value+":</b> mean path length "+row.path.toFixed(1)+" for both algorithms. A* expanded "+row.a.toFixed(1)+" nodes against Dijkstra's "+row.d.toFixed(1)+", about "+saving+"% fewer at this setting.";
+}
+sizeSel.addEventListener("change",render);
+densSel.addEventListener("change",render);
+render();
+</script>
 </body></html>
